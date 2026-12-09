@@ -48,11 +48,11 @@ final class FunctionsStringTest extends TestCase
         $this->assertSame('', $parameter->description());
         $this->assertSame(null, $parameter->default());
         $this->assertSame('test', $parameter('test'));
-        $parameter = enum('/this', '/that');
-        $parameter('/this');
-        $parameter('/that');
+        $parameter = enum('frame', 'file', 'thumb', 'medium');
+        $parameter('frame');
+        $parameter('file');
         $this->expectException(InvalidArgumentException::class);
-        $parameter('/other');
+        $parameter('xxfilexx');
     }
 
     public function testAssertEnum(): void
@@ -62,6 +62,23 @@ final class FunctionsStringTest extends TestCase
         $this->assertSame('bar', $parameter('bar'));
         $this->expectException(InvalidArgumentException::class);
         $parameter('barr');
+    }
+
+    public function testEnumQuotesCases(): void
+    {
+        $parameter = enum('a.b', '/this', 'c#d', 'e|f');
+        $this->assertSame('#^(?:a\.b|/this|c\#d|e\|f)$#', $parameter->regex()->__toString());
+        foreach (['a.b', '/this', 'c#d', 'e|f'] as $case) {
+            $this->assertSame($case, $parameter($case));
+        }
+        foreach (['axb', 'e', 'f', '/thisx'] as $case) {
+            try {
+                $parameter($case);
+                $this->fail("Case `{$case}` should not match");
+            } catch (InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     public function testDateDefault(): void

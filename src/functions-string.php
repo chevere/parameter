@@ -69,8 +69,11 @@ function intString(
 function enum(string $string, string ...$strings): StringParameterInterface
 {
     array_unshift($strings, $string);
-    $cases = implode('|', $strings);
-    $regex = "#^{$cases}$#";
+    $cases = implode(
+        '|',
+        array_map(fn (string $s): string => preg_quote($s, '#'), $strings)
+    );
+    $regex = "#^(?:{$cases})$#";
 
     return string($regex);
 }
