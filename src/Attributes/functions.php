@@ -57,10 +57,7 @@ function arrayArguments(string $name): ArgumentsInterface
     }
 
     return $array->parameters()
-        ->__invoke(
-            // @phpstan-ignore-next-line
-            ...$arguments[$name]
-        );
+        ->__invoke(...$arguments[$name]);
 }
 
 /**
